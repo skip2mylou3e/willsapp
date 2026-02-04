@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Search, FileText } from "lucide-react";
+import { Plus, Search, FileText, ChevronRight } from "lucide-react";
 
 interface Will {
   id: string;
@@ -70,11 +70,11 @@ export default function WillsPage() {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Wills</h1>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Wills</h1>
         <Link
           href="/dashboard/wills/new"
-          className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors text-sm sm:text-base"
         >
           <Plus className="w-4 h-4" />
           New Will
@@ -112,50 +112,84 @@ export default function WillsPage() {
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-slate-50 border-b border-slate-200">
-              <tr>
-                <th className="text-left px-6 py-3 text-sm font-medium text-slate-500">Client</th>
-                <th className="text-left px-6 py-3 text-sm font-medium text-slate-500">Type</th>
-                <th className="text-left px-6 py-3 text-sm font-medium text-slate-500">Province</th>
-                <th className="text-left px-6 py-3 text-sm font-medium text-slate-500">Status</th>
-                <th className="text-left px-6 py-3 text-sm font-medium text-slate-500">Last Updated</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {filteredWills.map((will) => (
-                <tr key={will.id} className="hover:bg-slate-50">
-                  <td className="px-6 py-4">
-                    <Link
-                      href={`/dashboard/wills/${will.id}`}
-                      className="text-slate-900 font-medium hover:underline"
-                    >
-                      {will.client.firstName} {will.client.lastName}
-                    </Link>
-                    {will.client.fileNumber && (
-                      <div className="text-sm text-slate-400">{will.client.fileNumber}</div>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 text-slate-600">
-                    {will.type.replace("_", " ")}
-                  </td>
-                  <td className="px-6 py-4 text-slate-600">
-                    {will.province.replace("_", " ")}
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(will.status)}`}>
-                      {will.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-slate-600">
-                    {new Date(will.updatedAt).toLocaleDateString()}
-                  </td>
+        <>
+          {/* Mobile card view */}
+          <div className="lg:hidden space-y-3">
+            {filteredWills.map((will) => (
+              <Link
+                key={will.id}
+                href={`/dashboard/wills/${will.id}`}
+                className="block bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-medium text-slate-900 truncate">
+                        {will.client.firstName} {will.client.lastName}
+                      </h3>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(will.status)}`}>
+                        {will.status}
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-500">
+                      {will.type.replace("_", " ")} • {will.province.replace("_", " ")}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Updated {new Date(will.updatedAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-slate-400 ml-4 flex-shrink-0" />
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* Desktop table view */}
+          <div className="hidden lg:block bg-white rounded-lg shadow overflow-hidden">
+            <table className="w-full">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="text-left px-6 py-3 text-sm font-medium text-slate-500">Client</th>
+                  <th className="text-left px-6 py-3 text-sm font-medium text-slate-500">Type</th>
+                  <th className="text-left px-6 py-3 text-sm font-medium text-slate-500">Province</th>
+                  <th className="text-left px-6 py-3 text-sm font-medium text-slate-500">Status</th>
+                  <th className="text-left px-6 py-3 text-sm font-medium text-slate-500">Last Updated</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {filteredWills.map((will) => (
+                  <tr key={will.id} className="hover:bg-slate-50">
+                    <td className="px-6 py-4">
+                      <Link
+                        href={`/dashboard/wills/${will.id}`}
+                        className="text-slate-900 font-medium hover:underline"
+                      >
+                        {will.client.firstName} {will.client.lastName}
+                      </Link>
+                      {will.client.fileNumber && (
+                        <div className="text-sm text-slate-400">{will.client.fileNumber}</div>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-slate-600">
+                      {will.type.replace("_", " ")}
+                    </td>
+                    <td className="px-6 py-4 text-slate-600">
+                      {will.province.replace("_", " ")}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(will.status)}`}>
+                        {will.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-slate-600">
+                      {new Date(will.updatedAt).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );

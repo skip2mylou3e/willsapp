@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 
 export const authConfig: NextAuthConfig = {
   basePath: "/api/auth",
+  trustHost: true,
   providers: [
     Credentials({
       name: "credentials",
